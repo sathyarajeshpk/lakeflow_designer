@@ -1,0 +1,1494 @@
+{
+  "datasets": [
+    {
+      "name": "cost_usage_overview",
+      "displayName": "Cost Usage Overview",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT * FROM system.billing.usage WHERE usage_date >= current_date() - INTERVAL 90 DAYS\n",
+        "dimensions": [
+          {
+            "name": "usage_date",
+            "expr": "usage_date",
+            "displayName": "Usage Date",
+            "format": {
+              "type": "date",
+              "dateFormat": "year_month_day"
+            }
+          },
+          {
+            "name": "usage_month",
+            "expr": "DATE_TRUNC('MONTH', usage_date)",
+            "displayName": "Usage Month",
+            "format": {
+              "type": "date",
+              "dateFormat": "year_month_day"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "expr": "workspace_id",
+            "displayName": "Workspace ID"
+          },
+          {
+            "name": "sku_name",
+            "expr": "sku_name",
+            "displayName": "SKU"
+          },
+          {
+            "name": "cloud",
+            "expr": "cloud",
+            "displayName": "Cloud"
+          },
+          {
+            "name": "billing_origin_product",
+            "expr": "billing_origin_product",
+            "displayName": "Product"
+          },
+          {
+            "name": "usage_unit",
+            "expr": "usage_unit",
+            "displayName": "Usage Unit"
+          },
+          {
+            "name": "usage_type",
+            "expr": "usage_type",
+            "displayName": "Usage Type"
+          },
+          {
+            "name": "is_serverless",
+            "expr": "product_features.is_serverless",
+            "displayName": "Serverless"
+          },
+          {
+            "name": "job_id",
+            "expr": "usage_metadata.job_id",
+            "displayName": "Job ID"
+          },
+          {
+            "name": "job_name",
+            "expr": "usage_metadata.job_name",
+            "displayName": "Job Name"
+          },
+          {
+            "name": "warehouse_id",
+            "expr": "usage_metadata.warehouse_id",
+            "displayName": "Warehouse ID"
+          },
+          {
+            "name": "cluster_id",
+            "expr": "usage_metadata.cluster_id",
+            "displayName": "Cluster ID"
+          }
+        ],
+        "measures": [
+          {
+            "name": "total_usage_quantity",
+            "expr": "SUM(usage_quantity)",
+            "displayName": "Total Usage Quantity",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "name": "usage_records",
+            "expr": "COUNT(1)",
+            "displayName": "Usage Records",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          },
+          {
+            "name": "job_usage_quantity",
+            "expr": "SUM(usage_quantity) FILTER (WHERE usage_metadata.job_id IS NOT NULL)",
+            "displayName": "Job Usage Quantity",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "name": "sql_warehouse_usage_quantity",
+            "expr": "SUM(usage_quantity) FILTER (WHERE usage_metadata.warehouse_id IS NOT NULL)",
+            "displayName": "SQL Warehouse Usage Quantity",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "name": "cluster_usage_quantity",
+            "expr": "SUM(usage_quantity) FILTER (WHERE usage_metadata.cluster_id IS NOT NULL)",
+            "displayName": "Cluster Usage Quantity",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "name": "serverless_usage_quantity",
+            "expr": "SUM(usage_quantity) FILTER (WHERE product_features.is_serverless = true)",
+            "displayName": "Serverless Usage Quantity",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "job_run_monitoring",
+      "displayName": "Job Run Monitoring",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT * FROM system.lakeflow.job_run_timeline WHERE period_start_time >= current_timestamp() - INTERVAL 90 DAYS\n",
+        "dimensions": [
+          {
+            "name": "run_date",
+            "expr": "CAST(period_start_time AS DATE)",
+            "displayName": "Run Date",
+            "format": {
+              "type": "date",
+              "dateFormat": "year_month_day"
+            }
+          },
+          {
+            "name": "run_month",
+            "expr": "DATE_TRUNC('MONTH', period_start_time)",
+            "displayName": "Run Month",
+            "format": {
+              "type": "date_time",
+              "dateFormat": "year_month_day",
+              "timeFormat": "no_time"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "expr": "workspace_id",
+            "displayName": "Workspace ID"
+          },
+          {
+            "name": "job_id",
+            "expr": "job_id",
+            "displayName": "Job ID"
+          },
+          {
+            "name": "run_id",
+            "expr": "run_id",
+            "displayName": "Run ID"
+          },
+          {
+            "name": "trigger_type",
+            "expr": "trigger_type",
+            "displayName": "Trigger Type"
+          },
+          {
+            "name": "result_state",
+            "expr": "result_state",
+            "displayName": "Result State"
+          },
+          {
+            "name": "run_type",
+            "expr": "run_type",
+            "displayName": "Run Type"
+          },
+          {
+            "name": "run_name",
+            "expr": "run_name",
+            "displayName": "Run Name"
+          },
+          {
+            "name": "termination_code",
+            "expr": "termination_code",
+            "displayName": "Termination Code"
+          }
+        ],
+        "measures": [
+          {
+            "name": "run_count",
+            "expr": "COUNT(1)",
+            "displayName": "Run Count",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          },
+          {
+            "name": "success_runs",
+            "expr": "COUNT(1) FILTER (WHERE result_state = 'SUCCESS')",
+            "displayName": "Successful Runs",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          },
+          {
+            "name": "failed_runs",
+            "expr": "COUNT(1) FILTER (WHERE result_state IN ('FAILED', 'TIMED_OUT', 'INTERNAL_ERROR'))",
+            "displayName": "Failed Runs",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          },
+          {
+            "name": "run_duration_seconds",
+            "expr": "SUM(COALESCE(run_duration_seconds, 0))",
+            "displayName": "Total Run Duration Seconds",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          },
+          {
+            "name": "execution_duration_seconds",
+            "expr": "SUM(COALESCE(execution_duration_seconds, 0))",
+            "displayName": "Total Execution Duration Seconds",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          },
+          {
+            "name": "queue_duration_seconds",
+            "expr": "SUM(COALESCE(queue_duration_seconds, 0))",
+            "displayName": "Total Queue Duration Seconds",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "storage_metrics",
+      "displayName": "Storage Metrics",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT * FROM system.storage.table_metrics_history WHERE snapshot_date >= current_date() - INTERVAL 90 DAYS\n",
+        "dimensions": [
+          {
+            "name": "snapshot_date",
+            "expr": "snapshot_date",
+            "displayName": "Snapshot Date",
+            "format": {
+              "type": "date",
+              "dateFormat": "year_month_day"
+            }
+          },
+          {
+            "name": "snapshot_month",
+            "expr": "DATE_TRUNC('MONTH', snapshot_date)",
+            "displayName": "Snapshot Month",
+            "format": {
+              "type": "date",
+              "dateFormat": "year_month_day"
+            }
+          },
+          {
+            "name": "catalog_name",
+            "expr": "catalog_name",
+            "displayName": "Catalog"
+          },
+          {
+            "name": "schema_name",
+            "expr": "schema_name",
+            "displayName": "Schema"
+          },
+          {
+            "name": "table_name",
+            "expr": "table_name",
+            "displayName": "Table"
+          },
+          {
+            "name": "table_type",
+            "expr": "table_type",
+            "displayName": "Table Type"
+          },
+          {
+            "name": "table_owner",
+            "expr": "table_owner",
+            "displayName": "Table Owner"
+          },
+          {
+            "name": "predictive_optimization_enabled",
+            "expr": "predictive_optimization_enabled",
+            "displayName": "Predictive Optimization Enabled"
+          }
+        ],
+        "measures": [
+          {
+            "name": "active_bytes",
+            "expr": "SUM(active_bytes)",
+            "displayName": "Active Bytes",
+            "format": {
+              "type": "byte",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "name": "active_files",
+            "expr": "SUM(active_files)",
+            "displayName": "Active Files",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          },
+          {
+            "name": "table_count",
+            "expr": "COUNT(DISTINCT table_id)",
+            "displayName": "Table Count",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "lakeflow_designer_schema_count",
+      "displayName": "Lakeflow Designer Schema Count",
+      "config": {
+        "version": "1.1",
+        "source": "lakeflow_designer.information_schema.schemata",
+        "dimensions": [
+          {
+            "name": "catalog_name",
+            "expr": "catalog_name",
+            "displayName": "Catalog"
+          },
+          {
+            "name": "schema_name",
+            "expr": "schema_name",
+            "displayName": "Schema"
+          },
+          {
+            "name": "schema_owner",
+            "expr": "schema_owner",
+            "displayName": "Schema Owner"
+          }
+        ],
+        "measures": [
+          {
+            "name": "schema_count",
+            "expr": "COUNT(1)",
+            "displayName": "Schema Count",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "2db8b7ba",
+      "displayName": "games",
+      "queryLines": [
+        "SELECT * FROM lakeflow_designer.raw.games"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "cost_overview",
+      "displayName": "Cost Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "total_usage_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cost_usage_overview",
+                  "fields": [
+                    {
+                      "name": "measure(total_usage_quantity)",
+                      "expression": "MEASURE(`total_usage_quantity`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Total Usage Quantity",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(total_usage_quantity)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "job_usage_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cost_usage_overview",
+                  "fields": [
+                    {
+                      "name": "measure(job_usage_quantity)",
+                      "expression": "MEASURE(`job_usage_quantity`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Job Usage Quantity",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(job_usage_quantity)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "sql_warehouse_usage_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cost_usage_overview",
+                  "fields": [
+                    {
+                      "name": "measure(sql_warehouse_usage_quantity)",
+                      "expression": "MEASURE(`sql_warehouse_usage_quantity`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "SQL Warehouse Usage Quantity",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(sql_warehouse_usage_quantity)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "serverless_usage_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cost_usage_overview",
+                  "fields": [
+                    {
+                      "name": "measure(serverless_usage_quantity)",
+                      "expression": "MEASURE(`serverless_usage_quantity`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Serverless Usage Quantity",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(serverless_usage_quantity)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "monthly_usage_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cost_usage_overview",
+                  "fields": [
+                    {
+                      "name": "usage_month",
+                      "expression": "`usage_month`"
+                    },
+                    {
+                      "name": "measure(total_usage_quantity)",
+                      "expression": "MEASURE(`total_usage_quantity`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Monthly Usage Trend",
+                "showTitle": true
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "usage_month",
+                  "axis": {
+                    "title": "Month"
+                  },
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_usage_quantity)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  },
+                  "axis": {
+                    "title": "Usage Quantity"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 12,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "usage_by_product",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cost_usage_overview",
+                  "fields": [
+                    {
+                      "name": "billing_origin_product",
+                      "expression": "`billing_origin_product`"
+                    },
+                    {
+                      "name": "measure(total_usage_quantity)",
+                      "expression": "MEASURE(`total_usage_quantity`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Usage by Product",
+                "showTitle": true,
+                "headerAlignment": "center"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "billing_origin_product",
+                  "axis": {
+                    "title": "Product"
+                  },
+                  "formatTemplate": "",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_usage_quantity)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  },
+                  "axis": {
+                    "title": "Usage Quantity"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "usage_by_type",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cost_usage_overview",
+                  "fields": [
+                    {
+                      "name": "usage_type",
+                      "expression": "`usage_type`"
+                    },
+                    {
+                      "name": "measure(total_usage_quantity)",
+                      "expression": "MEASURE(`total_usage_quantity`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Usage by Type",
+                "showTitle": true
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "usage_type",
+                  "axis": {
+                    "title": "Usage Type",
+                    "labelAngle": 45
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_usage_quantity)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  },
+                  "axis": {
+                    "title": "Usage Quantity"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 8,
+            "width": 6,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "storage_compute",
+      "displayName": "Storage & Compute",
+      "layout": [
+        {
+          "widget": {
+            "name": "active_bytes_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "storage_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(active_bytes)",
+                      "expression": "MEASURE(`active_bytes`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Active Storage",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(active_bytes)",
+                  "format": {
+                    "type": "number-bytes",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "table_count_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "storage_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(table_count)",
+                      "expression": "MEASURE(`table_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Tracked Tables",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(table_count)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "storage_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "storage_metrics",
+                  "fields": [
+                    {
+                      "name": "snapshot_month",
+                      "expression": "`snapshot_month`"
+                    },
+                    {
+                      "name": "measure(active_bytes)",
+                      "expression": "MEASURE(`active_bytes`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Storage Trend",
+                "showTitle": true
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "snapshot_month",
+                  "axis": {
+                    "title": "Month"
+                  },
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(active_bytes)",
+                  "format": {
+                    "type": "number-bytes",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  },
+                  "axis": {
+                    "title": "Active Storage"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 12,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "largest_tables",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "storage_metrics",
+                  "fields": [
+                    {
+                      "name": "catalog_name",
+                      "expression": "`catalog_name`"
+                    },
+                    {
+                      "name": "schema_name",
+                      "expression": "`schema_name`"
+                    },
+                    {
+                      "name": "table_name",
+                      "expression": "`table_name`"
+                    },
+                    {
+                      "name": "measure(active_bytes)",
+                      "expression": "MEASURE(`active_bytes`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Largest Tables",
+                "showTitle": true
+              },
+              "rowsPerPage": 10,
+              "displayRowNumbers": true,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "catalog_name",
+                    "displayName": "Catalog"
+                  },
+                  {
+                    "fieldName": "schema_name",
+                    "displayName": "Schema"
+                  },
+                  {
+                    "fieldName": "table_name",
+                    "displayName": "Table"
+                  },
+                  {
+                    "fieldName": "measure(active_bytes)",
+                    "format": {
+                      "type": "number-bytes",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    },
+                    "displayName": "Active Storage"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "job_monitoring",
+      "displayName": "Job Monitoring",
+      "layout": [
+        {
+          "widget": {
+            "name": "run_count_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "job_run_monitoring",
+                  "fields": [
+                    {
+                      "name": "measure(run_count)",
+                      "expression": "MEASURE(`run_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Job Run Count",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(run_count)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "success_runs_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "job_run_monitoring",
+                  "fields": [
+                    {
+                      "name": "measure(success_runs)",
+                      "expression": "MEASURE(`success_runs`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Successful Runs",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(success_runs)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "failed_runs_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "job_run_monitoring",
+                  "fields": [
+                    {
+                      "name": "measure(failed_runs)",
+                      "expression": "MEASURE(`failed_runs`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Failed Runs",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(failed_runs)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "job_runs_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "job_run_monitoring",
+                  "fields": [
+                    {
+                      "name": "run_date",
+                      "expression": "`run_date`"
+                    },
+                    {
+                      "name": "measure(run_count)",
+                      "expression": "MEASURE(`run_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Job Runs Trend",
+                "showTitle": true
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "run_date",
+                  "axis": {
+                    "title": "Run Date"
+                  },
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(run_count)",
+                  "axis": {
+                    "title": "Runs"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 12,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "runs_by_result_state",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "job_run_monitoring",
+                  "fields": [
+                    {
+                      "name": "result_state",
+                      "expression": "`result_state`"
+                    },
+                    {
+                      "name": "measure(run_count)",
+                      "expression": "MEASURE(`run_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Runs by Result State",
+                "showTitle": true
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "result_state",
+                  "axis": {
+                    "title": "Result State",
+                    "labelAngle": 45
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(run_count)",
+                  "axis": {
+                    "title": "Runs"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "job_failure_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "job_run_monitoring",
+                  "fields": [
+                    {
+                      "name": "run_name",
+                      "expression": "`run_name`"
+                    },
+                    {
+                      "name": "measure(failed_runs)",
+                      "expression": "MEASURE(`failed_runs`)"
+                    },
+                    {
+                      "name": "measure(run_count)",
+                      "expression": "MEASURE(`run_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Job Runs by Name",
+                "showTitle": true
+              },
+              "rowsPerPage": 10,
+              "displayRowNumbers": true,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "run_name",
+                    "displayName": "Run Name"
+                  },
+                  {
+                    "fieldName": "measure(failed_runs)",
+                    "displayName": "Failed Runs"
+                  },
+                  {
+                    "fieldName": "measure(run_count)",
+                    "displayName": "Run Count"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 8,
+            "width": 8,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "5d11b366",
+      "displayName": "Untitled page",
+      "layout": [
+        {
+          "widget": {
+            "name": "3a4fa0ec",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# <span style=\"text-align:center;display:block;\"><span style=\"font-family: Georgia;\">Sample\\_Dashboard</span></span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "runs-1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "lakeflow_designer_schema_count",
+                  "fields": [
+                    {
+                      "name": "measure(schema_count)",
+                      "expression": "MEASURE(`schema_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "showDescription": true,
+                "title": "Schema Count",
+                "description": "Number of schemas in the catalog"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(schema_count)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 4,
+            "height": 3
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
